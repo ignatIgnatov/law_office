@@ -16,14 +16,16 @@ const Counter = ({ value }: { value: number }) => {
   }, [motionValue, isInView, value]);
 
   useEffect(() => {
-    springValue.on("change", (latest) => {
-      if (ref.current) {
-        ref.current.textContent = Intl.NumberFormat("en-US").format(
-          latest.toFixed(0)
-        );
-      }
-    });
-  }, [springValue]);
+  const unsubscribe = springValue.on("change", (latest) => {
+    if (ref.current) {
+      ref.current.textContent = Intl.NumberFormat("en-US").format(
+        Math.round(latest)
+      );
+    }
+  });
+
+  return () => unsubscribe();
+}, [springValue]);
 
   return <span ref={ref} />;
 };
